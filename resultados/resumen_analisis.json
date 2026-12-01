@@ -1,0 +1,218 @@
+{
+  "total_sismos": 2097,
+  "rango_fechas": {
+    "desde": "1970-06-01",
+    "hasta": "2026-11-17"
+  },
+  "magnitud": {
+    "min": 2.5,
+    "max": 7.7,
+    "promedio": 4.51,
+    "mediana": 4.5
+  },
+  "profundidad_km": {
+    "min": 0.0,
+    "max": 167.6,
+    "promedio": 20.0,
+    "mediana": 10.0
+  },
+  "por_categoria": {
+    "Leve": {
+      "cantidad": 273,
+      "porcentaje": 13.02
+    },
+    "Moderado": {
+      "cantidad": 1449,
+      "porcentaje": 69.1
+    },
+    "Fuerte": {
+      "cantidad": 308,
+      "porcentaje": 14.69
+    },
+    "Mayor": {
+      "cantidad": 67,
+      "porcentaje": 3.2
+    }
+  },
+  "top5_sismos_fuertes": [
+    {
+      "time": "2026-10-09",
+      "place": "10 km WSW of Pitaloza Arriba, Panama",
+      "mag": 7.7,
+      "depth": 10.0
+    },
+    {
+      "time": "1974-07-13",
+      "place": "33 km SSW of Boca de Cupé, Panama",
+      "mag": 7.3,
+      "depth": 12.0
+    },
+    {
+      "time": "1976-07-11",
+      "place": "12 km SSE of Jaqué, Panama",
+      "mag": 7.0,
+      "depth": 3.0
+    },
+    {
+      "time": "1982-08-19",
+      "place": "146 km S of Punta de Burica, Panama",
+      "mag": 6.8,
+      "depth": 10.0
+    },
+    {
+      "time": "2022-10-20",
+      "place": "60 km SSW of Boca Chica, Panama",
+      "mag": 6.7,
+      "depth": 20.0
+    }
+  ],
+  "sismo_maximo": {
+    "time": "2026-10-09",
+    "place": "10 km WSW of Pitaloza Arriba, Panama",
+    "mag": 7.7,
+    "depth": 10.0
+  },
+  "sismos_mag_5_o_mas": {
+    "cantidad": 375,
+    "promedio_por_ano": 6.58
+  },
+  "por_ano": {
+    "mas_sismos": {
+      "ano": 1998,
+      "cantidad": 209
+    },
+    "menos_sismos": {
+      "ano": 1971,
+      "cantidad": 1
+    },
+    "promedio": 36.79,
+    "nota": "El último año puede estar incompleto y el catálogo cambia su cobertura con el tiempo."
+  },
+  "por_decada": {
+    "1970": {
+      "sismos": 230,
+      "mag_promedio": 4.87,
+      "mag_maxima": 7.3
+    },
+    "1980": {
+      "sismos": 187,
+      "mag_promedio": 4.71,
+      "mag_maxima": 6.8
+    },
+    "1990": {
+      "sismos": 506,
+      "mag_promedio": 4.06,
+      "mag_maxima": 6.5
+    },
+    "2000": {
+      "sismos": 381,
+      "mag_promedio": 4.55,
+      "mag_maxima": 6.5
+    },
+    "2010": {
+      "sismos": 331,
+      "mag_promedio": 4.62,
+      "mag_maxima": 6.6
+    },
+    "2020": {
+      "sismos": 462,
+      "mag_promedio": 4.64,
+      "mag_maxima": 7.7
+    }
+  },
+  "por_mes": {
+    "mas_sismos": {
+      "mes": "octubre",
+      "cantidad": 296
+    },
+    "menos_sismos": {
+      "mes": "septiembre",
+      "cantidad": 126
+    }
+  },
+  "top10_zonas": [
+    {
+      "zona": "Punta de Burica",
+      "sismos": 384,
+      "mag_promedio": 4.64,
+      "mag_maxima": 6.8
+    },
+    {
+      "zona": "Río Grande",
+      "sismos": 136,
+      "mag_promedio": 4.7,
+      "mag_maxima": 6.6
+    },
+    {
+      "zona": "Jaqué",
+      "sismos": 128,
+      "mag_promedio": 4.6,
+      "mag_maxima": 7.0
+    },
+    {
+      "zona": "south of Panama",
+      "sismos": 101,
+      "mag_promedio": 4.74,
+      "mag_maxima": 6.3
+    },
+    {
+      "zona": "Arenas",
+      "sismos": 96,
+      "mag_promedio": 4.63,
+      "mag_maxima": 6.3
+    },
+    {
+      "zona": "Burica",
+      "sismos": 94,
+      "mag_promedio": 4.7,
+      "mag_maxima": 6.7
+    },
+    {
+      "zona": "Boca Chica",
+      "sismos": 74,
+      "mag_promedio": 4.69,
+      "mag_maxima": 6.7
+    },
+    {
+      "zona": "Finca Blanco",
+      "sismos": 73,
+      "mag_promedio": 4.53,
+      "mag_maxima": 6.1
+    },
+    {
+      "zona": "Puerto Armuelles",
+      "sismos": 68,
+      "mag_promedio": 4.6,
+      "mag_maxima": 6.5
+    },
+    {
+      "zona": "Limones",
+      "sismos": 59,
+      "mag_promedio": 4.43,
+      "mag_maxima": 5.9
+    }
+  ],
+  "lugares_unicos_place": 1726,
+  "zonas_unicas": 184,
+  "correlacion_profundidad_magnitud": {
+    "pearson": -0.0345,
+    "spearman": 0.0517,
+    "interpretacion": "Correlación prácticamente nula, no hay relación lineal clara entre profundidad y magnitud."
+  },
+  "magtype": {
+    "tipos_distintos": 10,
+    "mas_comun": "mb",
+    "conteo": {
+      "mb": 1356,
+      "md": 387,
+      "mww": 106,
+      "mwc": 93,
+      "ms": 39,
+      "mw": 39,
+      "mwr": 31,
+      "mwb": 25,
+      "ml": 20,
+      "m": 1
+    }
+  }
+}

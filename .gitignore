@@ -1,23 +1,25 @@
-# Python
+# archivos de python
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .ipynb_checkpoints/
 
-# Entornos virtuales
+# entornos virtuales
 .venv/
 venv/
 env/
 
-# Variables de entorno y secretos
+# variables de entorno y claves privadas
 .env
 .env.*
 !.env.example
 
-# Archivos generados por los scripts
-sismos_limpio.csv
+# archivos temporales y registros
+*.log
+*.tmp
+*.bak
 
-# Editores y sistema operativo
+# editores y sistema operativo
 .vscode/
 .idea/
 .DS_Store
