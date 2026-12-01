@@ -1,77 +1,208 @@
-# algoritmia-vibes
+# Algoritmia Vibes
 
-## Proyecto 1: limpieza de datos de sismos en Panamá
+## Proyecto 1: análisis de datos sísmicos de Panamá
 
-Script en Python que limpia un catálogo de sismos en formato CSV y guarda los registros de Panamá.
+Proyecto desarrollado en Python para procesar, analizar y consultar registros históricos de actividad sísmica de Panamá. Se utilizan datos del catálogo de terremotos del United States Geological Survey (USGS).
 
-## Estructura
+El proyecto contempla la limpieza de datos, el análisis estadístico, la identificación de patrones en los registros y la consulta de información mediante un chatbot conectado a Gemini.
 
-```
-.
-├── Proyecto1/
-│   ├── data/
-│   │   └── query.csv        # Datos crudos
-│   └── src/
-│       └── 01_limpieza.py   # Script de limpieza
+## Estructura del proyecto
+
+```text
+algoritmia-vibes/
+│
+├── README.md
 ├── requirements.txt
+├── LICENSE
 ├── .gitignore
-└── LICENSE
+├── .env.example
+│
+├── data/
+│   ├── query.csv
+│   └── sismos_limpio.csv
+│
+├── src/
+│   ├── limpieza.py
+│   ├── analisis.py
+│   └── chatbot.py
+│
+└── resultados/
+    ├── estadisticas_descriptivas.csv
+    ├── matriz_correlacion.csv
+    ├── resumen_analisis.json
+    ├── sismos_por_ano.csv
+    ├── sismos_por_categoria.csv
+    ├── sismos_por_decada.csv
+    ├── sismos_por_magtype.csv
+    ├── sismos_por_mes.csv
+    ├── top10_zonas.csv
+    └── top5_sismos_fuertes.csv
 ```
 
-## Datos
+## Fuente de datos
 
-`query.csv` tiene 3171 registros y 22 columnas, con fechas entre 1970 y noviembre de 2026 y magnitudes entre 2.5 y 7.7. Las columnas siguen el formato de exportación del catálogo de sismos del [USGS](https://earthquake.usgs.gov/earthquakes/search/).
+Los registros utilizados proceden del catálogo sísmico del [United States Geological Survey (USGS)](https://earthquake.usgs.gov/earthquakes/search/).
+
+El archivo `data/query.csv` contiene 3171 registros y 22 columnas, con fechas comprendidas entre 1970 y noviembre de 2026.
+
+El archivo `data/sismos_limpio.csv` contiene 2097 registros y 12 columnas después del proceso de limpieza.
+
+En la versión actual, el proceso de limpieza conserva los registros cuyo tipo es `earthquake` y cuyo campo `place` contiene el nombre `Panama`.
 
 ## Instalación
 
-Requiere Python 3. Desde la raíz del repositorio:
+Se requiere Python 3.
+
+Desde la carpeta principal del repositorio, crear un entorno virtual:
 
 ```powershell
 python -m venv .venv
 ```
 
+Activar el entorno virtual:
+
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-En Linux o macOS se activa con `source .venv/bin/activate`.
+En Linux o macOS:
 
-```powershell
-pip install -r requirements.txt
+```bash
+source .venv/bin/activate
 ```
 
-## Uso
+Instalar las dependencias:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+## Módulo de limpieza de datos
+
+El archivo `src/limpieza.py` procesa el catálogo original y genera el archivo de datos limpios.
+
+Sus principales funciones son:
+
+1. Leer el archivo CSV original.
+2. Verificar las columnas requeridas.
+3. Convertir las fechas y obtener el año y el mes.
+4. Filtrar los registros de tipo `earthquake` correspondientes a Panamá según el campo `place`.
+5. Clasificar los sismos según su magnitud.
+6. Guardar el resultado en formato CSV.
+
+### Ejecución
 
 Desde la raíz del repositorio:
 
 ```powershell
-python Proyecto1/src/01_limpieza.py Proyecto1/data/query.csv -o Proyecto1/data/sismos_limpio.csv
+python src/limpieza.py data/query.csv -o data/sismos_limpio.csv
 ```
 
-Hay que indicar la ruta de entrada, porque sin argumentos el script busca `query.csv` en `Proyecto1/src/`. Si se omite `-o`, el resultado se guarda en esa misma carpeta.
+El resultado se guarda en `data/sismos_limpio.csv`.
 
-## Qué hace el script
+### Categorías de magnitud
 
-1. Muestra las dimensiones, las columnas, las primeras filas y los nulos del archivo original.
-2. Verifica que existan las columnas requeridas.
-3. Convierte `time` a fecha y agrega las columnas `ano`, `mes` y `mes_nombre`.
-4. Conserva solo los registros de tipo `earthquake` cuyo campo `place` contiene "Panama".
-5. Clasifica cada sismo según su magnitud.
-6. Muestra un resumen y guarda el CSV limpio.
+| Categoría | Magnitud |
+|---|---|
+| Leve | 2.5 a menos de 4.0 |
+| Moderado | 4.0 a menos de 5.0 |
+| Fuerte | 5.0 a menos de 6.0 |
+| Mayor | 6.0 o más |
 
-Con los datos incluidos, el resultado tiene 2097 filas y 12 columnas.
+## Módulo de análisis estadístico
 
-| Categoría | Magnitud (`mag`) |
-|-----------|------------------|
-| Leve      | 2.5 a menos de 4.0 |
-| Moderado  | 4.0 a menos de 5.0 |
-| Fuerte    | 5.0 a menos de 6.0 |
-| Mayor     | 6.0 o más |
+El archivo `src/analisis.py` utiliza los datos limpios para realizar diferentes análisis estadísticos mediante Pandas y SciPy.
 
-## Columnas del resultado
+Sus principales funciones son:
 
-`time`, `ano`, `mes`, `mes_nombre`, `latitude`, `longitude`, `depth`, `mag`, `magType`, `place`, `status`, `categoria_magnitud`
+- Calcular estadísticas descriptivas de magnitud, profundidad y coordenadas.
+- Clasificar los registros por categoría de magnitud.
+- Identificar los cinco sismos de mayor magnitud.
+- Analizar la frecuencia de sismos por año y década.
+- Analizar la distribución de registros por mes.
+- Identificar las diez zonas con mayor cantidad de registros.
+- Calcular las correlaciones de Pearson y Spearman entre profundidad y magnitud.
+- Analizar los diferentes tipos de magnitud registrados (`magType`).
+
+### Ejecución
+
+Desde la raíz del repositorio:
+
+```powershell
+python src/analisis.py
+```
+
+El módulo utiliza `data/sismos_limpio.csv` como entrada y guarda automáticamente los resultados en la carpeta `resultados/`.
+
+### Archivos generados
+
+| Archivo | Descripción |
+|---|---|
+| `estadisticas_descriptivas.csv` | Estadísticas generales de las variables numéricas. |
+| `matriz_correlacion.csv` | Matriz de correlación entre las variables seleccionadas. |
+| `resumen_analisis.json` | Resumen estructurado de los resultados estadísticos. |
+| `sismos_por_ano.csv` | Cantidad de sismos registrados por año. |
+| `sismos_por_categoria.csv` | Cantidad y porcentaje por categoría de magnitud. |
+| `sismos_por_decada.csv` | Frecuencia y magnitudes agrupadas por década. |
+| `sismos_por_magtype.csv` | Cantidad de registros por tipo de magnitud. |
+| `sismos_por_mes.csv` | Cantidad de sismos registrados por mes. |
+| `top10_zonas.csv` | Diez zonas con mayor cantidad de registros. |
+| `top5_sismos_fuertes.csv` | Cinco registros de mayor magnitud. |
+
+## Chatbot de consulta sísmica
+
+El archivo `src/chatbot.py` contiene el módulo de consulta mediante la API de Gemini.
+
+Su objetivo es permitir que los usuarios realicen preguntas sobre los registros sísmicos sin necesitar conocimientos de programación o estadística.
+
+El chatbot utiliza dos fuentes de información:
+
+- `resultados/resumen_analisis.json`: contiene el resumen estadístico general.
+- `data/sismos_limpio.csv`: permite consultar registros específicos mediante filtros de año, mes, zona y magnitud.
+
+El chatbot utiliza la API de Gemini para interpretar las preguntas y generar respuestas basadas en los datos disponibles en el proyecto.
+
+### Configuración de la API
+
+Crear un archivo `.env` en la raíz del repositorio, tomando como referencia `.env.example`.
+
+En Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Abrir el archivo `.env` y colocar la clave de API:
+
+```env
+GEMINI_API_KEY=TU_CLAVE_DE_API
+```
+
+La clave es privada y no debe publicarse en GitHub.
+
+### Ejecución
+
+Desde la raíz del repositorio:
+
+```powershell
+python src/chatbot.py
+```
+
+El chatbot se ejecuta desde la consola. Para finalizar la sesión, escribir `salir`.
+
+## Dependencias
+
+Las principales bibliotecas utilizadas son:
+
+| Biblioteca | Uso |
+|---|---|
+| Pandas | Limpieza y análisis de datos. |
+| SciPy | Cálculos estadísticos y correlación de Spearman. |
+| python-dotenv | Lectura de variables de entorno. |
+| google-genai | Conexión con la API de Gemini. |
+
+Las dependencias se encuentran declaradas en `requirements.txt`.
 
 ## Licencia
 
-Distribuido bajo la licencia MIT. Ver [LICENSE](LICENSE).
+Distribuido bajo la licencia MIT. Consultar el archivo [LICENSE](LICENSE).
