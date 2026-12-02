@@ -53,6 +53,18 @@ En la versión actual, el proceso de limpieza conserva los registros cuyo tipo e
 
 Se requiere Python 3.
 
+Clonar el repositorio:
+
+```powershell
+git clone https://github.com/profesor003-fundesteam/algoritmia-vibes.git
+```
+
+Entrar en la carpeta:
+
+```powershell
+cd algoritmia-vibes
+```
+
 Desde la carpeta principal del repositorio, crear un entorno virtual:
 
 ```powershell
