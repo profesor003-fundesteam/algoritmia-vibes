@@ -1,5 +1,7 @@
+
 import os
 import time
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
@@ -8,20 +10,60 @@ from google import genai
 from google.genai import errors, types
 
 raiz = Path(__file__).resolve().parent.parent
-load_dotenv(raiz / ".env")
+ruta_datos = raiz / "data" / "sismos_limpio.csv"
+ruta_resumen = raiz / "resultados" / "resumen_analisis.json"
 
 MODELO = "gemini-3.5-flash-lite"
 
-#carga los datos para las consultas específicas
-datos_sismos = pd.read_csv(raiz / "data" / "sismos_limpio.csv")
-datos_sismos["time"] = pd.to_datetime(
-    datos_sismos["time"], utc=True, format="ISO8601"
-)
 
-#carga los resultados obtenidos en el análisis estadístico
-resumen = (raiz / "resultados" / "resumen_analisis.json").read_text(
-    encoding="utf-8"
-)
+class SesionChatbot:
+    def __init__(self, cliente, conversacion):
+        self.cliente = cliente
+        self.conversacion = conversacion
+
+
+@lru_cache(maxsize=1)
+def cargar_datos_sismos():
+    #carga el catálogo limpio cuando se necesita consultar un registro
+    if not ruta_datos.exists():
+        raise FileNotFoundError(
+            "No se encontró data/sismos_limpio.csv. Ejecuta primero el módulo de limpieza."
+        )
+
+    datos_sismos = pd.read_csv(ruta_datos)
+
+    #comprueba que el archivo tenga las columnas necesarias
+    columnas_necesarias = [
+        "time", "ano", "mes", "depth", "mag", "place"
+    ]
+
+    columnas_faltantes = [
+        columna for columna in columnas_necesarias
+        if columna not in datos_sismos.columns
+    ]
+
+    if columnas_faltantes:
+        raise ValueError(
+            f"Faltan columnas en sismos_limpio.csv: {columnas_faltantes}"
+        )
+
+    #convierte las fechas para obtener el primer y último registro
+    datos_sismos["time"] = pd.to_datetime(
+        datos_sismos["time"], utc=True, format="ISO8601"
+    )
+
+    return datos_sismos
+
+
+@lru_cache(maxsize=1)
+def cargar_resumen():
+    #carga los resultados obtenidos en el análisis estadístico
+    if not ruta_resumen.exists():
+        raise FileNotFoundError(
+            "No se encontró resultados/resumen_analisis.json. Ejecuta primero el análisis."
+        )
+
+    return ruta_resumen.read_text(encoding="utf-8")
 
 
 def consultar_sismos(
@@ -41,18 +83,33 @@ def consultar_sismos(
         magnitud_minima: magnitud mínima incluida.
         magnitud_maxima: magnitud máxima incluida.
     """
+    datos_sismos = cargar_datos_sismos()
+
+    #comprueba que los filtros tengan valores válidos
+    if mes and not 1 <= mes <= 12:
+        return {"error": "El mes debe estar entre 1 y 12."}
+
+    if magnitud_minima > magnitud_maxima:
+        return {"error": "La magnitud mínima no puede superar la máxima."}
+
     datos_filtrados = datos_sismos
 
     #aplica los filtros que se recibieron en la consulta
     if ano:
-        datos_filtrados = datos_filtrados[datos_filtrados["ano"] == ano]
+        datos_filtrados = datos_filtrados[
+            datos_filtrados["ano"] == ano
+        ]
 
     if mes:
-        datos_filtrados = datos_filtrados[datos_filtrados["mes"] == mes]
+        datos_filtrados = datos_filtrados[
+            datos_filtrados["mes"] == mes
+        ]
 
     if zona:
         datos_filtrados = datos_filtrados[
-            datos_filtrados["place"].str.contains(zona, case=False, na=False)
+            datos_filtrados["place"].str.contains(
+                zona.strip(), case=False, na=False, regex=False
+            )
         ]
 
     datos_filtrados = datos_filtrados[
@@ -75,9 +132,22 @@ def consultar_sismos(
     }
 
 
-#indica a gemini cómo debe utilizar los datos del proyecto
-#establece las instrucciones y limitaciones del chatbot
-instrucciones = f"""
+def crear_conversacion():
+    #carga la clave de gemini desde el archivo de variables de entorno
+    load_dotenv(raiz / ".env")
+    clave_api = os.getenv("GEMINI_API_KEY")
+
+    if not clave_api:
+        raise ValueError(
+            "No se encontró GEMINI_API_KEY. Configura la clave en el archivo .env."
+        )
+
+    #carga el resumen que utilizará gemini como fuente principal
+    resumen = cargar_resumen()
+
+    #indica a gemini cómo debe utilizar los datos del proyecto
+    #establece las instrucciones y limitaciones del chatbot
+    instrucciones = f"""
 
 Eres un asistente especializado en la consulta de la actividad sísmica histórica de Panamá. Tu objetivo es facilitar la comprensión de los registros sísmicos a ciudadanos, estudiantes y personas interesadas en el tema, sin que necesiten conocimientos de estadística o programación.
 
@@ -141,42 +211,87 @@ RESUMEN ESTADÍSTICO:
 {resumen}
 """
 
-#establece la conexión con la api de gemini
-cliente = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+    #crea el cliente y conserva la conexión durante la conversación
+    cliente = genai.Client(api_key=clave_api)
 
-#crea la conversación y permite consultar el dataset mediante la función
-conversacion = cliente.chats.create(
-    model=MODELO,
-    config=types.GenerateContentConfig(
-        system_instruction=instrucciones,
-        tools=[consultar_sismos]
-    )
-)
+    try:
+        conversacion = cliente.chats.create(
+            model=MODELO,
+            config=types.GenerateContentConfig(
+                system_instruction=instrucciones,
+                tools=[consultar_sismos]
+            )
+        )
+
+    except Exception:
+        cliente.close()
+        raise
+
+    return SesionChatbot(cliente, conversacion)
 
 
-def preguntar(texto, intentos=4):
-    #vuelve a intentar la consulta si ocurre un error en el servidor
+def preguntar(sesion, texto, intentos=4):
+    #envía la pregunta y vuelve a intentar si el servidor está ocupado
+    texto = texto.strip()
+
+    if not texto:
+        return ""
+
     for intento in range(intentos):
         try:
-            return conversacion.send_message(texto)
+            respuesta = sesion.conversacion.send_message(texto)
+
+            if not respuesta.text:
+                return "No se recibió una respuesta de Gemini. Intenta nuevamente."
+
+            return respuesta.text
 
         except errors.ServerError as error:
+            if intento == intentos - 1:
+                raise RuntimeError(
+                    "Gemini no respondió después de varios intentos."
+                ) from error
+
             espera = 2 ** intento * 3
-            print(error.message)
             print(f"Servidor ocupado ({error.code}). Reintentando en {espera}s...")
             time.sleep(espera)
+
+        except errors.ClientError as error:
+            if getattr(error, "code", None) == 429 and intento < intentos - 1:
+                espera = 2 ** intento * 3
+                print(f"Demasiadas solicitudes. Reintentando en {espera}s...")
+                time.sleep(espera)
+            else:
+                raise RuntimeError(
+                    f"No se pudo realizar la consulta con Gemini: {error}"
+                ) from error
 
     raise RuntimeError("Gemini no respondió después de varios intentos.")
 
 
-#mantiene la conversación hasta que el usuario decida salir
-print("Chatbot sísmico de Panamá (escribe 'salir' para terminar)")
+def ejecutar_consola():
+    #permite probar el chatbot desde la consola sin utilizar la interfaz
+    try:
+        sesion = crear_conversacion()
+    except (FileNotFoundError, ValueError) as error:
+        print(f"Error: {error}")
+        return
 
-while True:
-    pregunta = input("\nTú: ").strip()
+    print("Chatbot sísmico de Panamá (escribe 'salir' para terminar)")
 
-    if pregunta.lower() in ("salir", "exit", ""):
-        break
+    while True:
+        pregunta_usuario = input("\nTú: ").strip()
 
-    respuesta = preguntar(pregunta)
-    print("\nBot:", respuesta.text)
+        if pregunta_usuario.lower() in ("salir", "exit", ""):
+            break
+
+        try:
+            respuesta = preguntar(sesion, pregunta_usuario)
+            print("\nBot:", respuesta)
+
+        except RuntimeError as error:
+            print(f"\nError: {error}")
+
+
+if __name__ == "__main__":
+    ejecutar_consola()
