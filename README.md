@@ -51,14 +51,6 @@ El archivo `data/sismos_limpio.csv` contiene 2097 registros y 12 columnas despu�
 
 En la versión actual, el proceso de limpieza conserva los registros cuyo tipo es `earthquake` y cuyo campo `place` contiene el nombre `Panama`.
 
-## Flujo recomendado
-
-Para reproducir el proyecto desde el principio.
-
-1. Limpiar el catálogo original con `src/limpieza.py`.
-2. Ejecutar `src/analisis.py` para generar los archivos estadísticos.
-3. Usar `src/algoritmos.py` para explorar los datos con algoritmos de ordenamiento y búsqueda.
-4. Configurar la clave de Gemini y ejecutar `src/chatbot.py` para realizar consultas.
 
 ## Instalación
 
