@@ -53,7 +53,7 @@ En la versión actual, el proceso de limpieza conserva los registros cuyo tipo e
 
 ## Flujo recomendado
 
-Para reproducir el proyecto desde cero:
+Para reproducir el proyecto desde el principio.
 
 1. Limpiar el catálogo original con `src/limpieza.py`.
 2. Ejecutar `src/analisis.py` para generar los archivos estadísticos.
