@@ -22,8 +22,10 @@ algoritmia-vibes/
 │   └── sismos_limpio.csv
 │
 ├── src/
+│   ├── __init__.py
 │   ├── limpieza.py
 │   ├── analisis.py
+│   ├── algoritmos.py
 │   └── chatbot.py
 │
 └── resultados/
@@ -48,6 +50,15 @@ El archivo `data/query.csv` contiene 3171 registros y 22 columnas, con fechas co
 El archivo `data/sismos_limpio.csv` contiene 2097 registros y 12 columnas después del proceso de limpieza.
 
 En la versión actual, el proceso de limpieza conserva los registros cuyo tipo es `earthquake` y cuyo campo `place` contiene el nombre `Panama`.
+
+## Flujo recomendado
+
+Para reproducir el proyecto desde cero:
+
+1. Limpiar el catálogo original con `src/limpieza.py`.
+2. Ejecutar `src/analisis.py` para generar los archivos estadísticos.
+3. Usar `src/algoritmos.py` para explorar los datos con algoritmos de ordenamiento y búsqueda.
+4. Configurar la clave de Gemini y ejecutar `src/chatbot.py` para realizar consultas.
 
 ## Instalación
 
@@ -160,6 +171,27 @@ El módulo utiliza `data/sismos_limpio.csv` como entrada y guarda automáticamen
 | `sismos_por_mes.csv` | Cantidad de sismos registrados por mes. |
 | `top10_zonas.csv` | Diez zonas con mayor cantidad de registros. |
 | `top5_sismos_fuertes.csv` | Cinco registros de mayor magnitud. |
+
+## Algoritmos y estructuras de datos
+
+El archivo `src/algoritmos.py` ofrece un menú interactivo basado en el conjunto de datos limpio. Incluye:
+
+- Merge Sort para ordenar sismos por magnitud.
+- Quick Sort para ordenar sismos por profundidad.
+- Búsqueda binaria para encontrar sismos dentro de un rango de magnitud.
+- Sets para identificar zonas únicas.
+- Diccionarios para agrupar zonas y cantidades de sismos.
+- Clasificación de zonas por categoría de magnitud.
+
+### Ejecución
+
+Desde la raíz del repositorio:
+
+```powershell
+python src/algoritmos.py
+```
+
+El programa carga `data/sismos_limpio.csv` y presenta un menú con las operaciones disponibles.
 
 ## Chatbot de consulta sísmica
 
