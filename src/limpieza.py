@@ -46,6 +46,7 @@ MONTH_NAMES = [
 
 
 def main():
+    raiz = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(
         description="Limpia el CSV de sismos y guarda los registros de Panamá."
     )
@@ -53,14 +54,14 @@ def main():
         "input_csv",
         nargs="?",
         type=Path,
-        default=Path(__file__).with_name("query.csv"),
+        default=raiz / "data" / "query.csv",
         help="CSV crudo (por defecto: query.csv junto a este script)",
     )
     parser.add_argument(
         "-o",
         "--output",
         type=Path,
-        default=Path(__file__).with_name("sismos_limpio.csv"),
+        default=raiz / "data" / "sismos_limpio.csv",
         help="Ruta del CSV limpio (por defecto: sismos_limpio.csv junto al script)",
     )
     args = parser.parse_args()
