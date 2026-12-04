@@ -2,3 +2,8 @@ pandas>=2.0
 scipy
 python-dotenv
 google-genai
+numpy
+matplotlib
+seaborn
+streamlit
+pydeck
