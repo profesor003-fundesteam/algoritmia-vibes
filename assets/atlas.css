@@ -1,0 +1,65 @@
+.stApp { background-color: #EFE4CB; color: #302C25; }
+h1,h2,h3 { font-family: Georgia, 'DejaVu Serif', serif !important; color: #76543A !important; }
+[data-testid="stMain"] h2 { color: #365F64 !important; }
+[data-testid="stSidebar"] { background: #E4D5B7; border-right: 1px solid #B5A080; }
+[data-testid="stSidebar"] h1 { color: #76543A !important; font-size: 2rem !important; text-align: center; padding: 0 !important; }
+[data-testid="stSidebarUserContent"] { padding-top: .35rem !important; padding-bottom: .5rem !important; }
+[data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] { gap: clamp(.35rem, 1vh, .8rem); }
+.stButton button, .stDownloadButton button { background: #F7F0DF; border: 1px solid #B5A080; color: #302C25; border-radius: 6px; }
+.stButton button:hover, .stDownloadButton button:hover { border-color: #365F64; color: #365F64; }
+[data-testid="stSidebar"] .stButton button { width: 100%; min-height: clamp(42px, 9dvh, 86px); border-radius: 7px; padding: .35rem .6rem; box-shadow: 0 2px 4px #302C251a; white-space: normal; }
+[data-testid="stSidebar"] .stButton button p { font-family: Georgia, serif; font-size: clamp(1.05rem, 2.3dvh, 1.3rem) !important; font-weight: 700 !important; line-height: 1.15; }
+[data-testid="stSidebar"] .stButton button[kind="primary"] { background: #365F64; border-color: #365F64; color: #F7F0DF; }
+[data-testid="stSidebar"] .stButton button[kind="primary"] p { color: #F7F0DF; }
+.atlas-fuente { margin-top: clamp(.35rem, 2vh, 1.2rem); padding: .65rem .2rem; border-top: 1px solid #B5A080; font-size: .85rem; color: #76543A; text-align: center; font-style: italic; }
+[data-testid="stMetric"] { background: #F7F0DF; border: 1px solid #B5A080; border-top: 3px solid #76543A; padding: 1rem; border-radius: 8px; }
+[data-testid="stChatMessage"] { background: #F7F0DF; border: 1px solid #C9B99B; border-radius: 4px; padding: 1rem; }
+[data-testid="stChatInput"] { border-radius: 5px; }
+[class*="st-key-grafica_"] { background: #F7F0DF; border: 1px solid #B5A080 !important; border-radius: 10px !important; padding: .65rem !important; }
+[class*="st-key-grafica_"] img { border-radius: 5px; }
+.st-key-panel_filtros { background: #F7F0DF; border: 1px solid #B5A080 !important; border-radius: 10px !important; padding: 1rem !important; }
+hr { border-color: #B5A080 !important; }
+@media (max-height: 650px) {
+ [data-testid="stSidebar"] h1 { font-size: 1.5rem !important; }
+ [data-testid="stSidebar"] .stButton button { min-height: 42px; }
+ .atlas-fuente { margin-top: .25rem; padding: .3rem 0; }
+}
+
+/* Tipografía de la interfaz */
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stChatMessage"] p { font-size: 17px; line-height: 1.5; }
+[data-testid="stWidgetLabel"] p { font-size: 15px !important; }
+[data-testid="stMain"] .stButton button p,
+[data-testid="stMain"] .stDownloadButton button p { font-size: 16px; }
+[data-testid="stMain"] h2 { font-size: 32px !important; }
+[data-testid="stMetricValue"] { font-size: 32px; }
+[data-testid="stMetricLabel"] p { font-size: 15px; }
+[data-testid="stCaptionContainer"] p { font-size: 15px; }
+[data-testid="stChatInput"] textarea { font-size: 16px; }
+[data-testid="stDataFrame"] { font-size: 15px; }
+
+/* Controles de Streamlit */
+
+[data-testid="stAppDeployButton"],
+[data-testid="stMainMenu"],
+[data-testid="stToolbarActions"],
+#MainMenu {
+    display: none !important;
+}
+
+/* Enlaces de encabezados */
+
+[data-testid="stHeaderActionElements"],
+[data-testid="stHeading"] a[href^="#"],
+[data-testid="stMarkdownContainer"] h1 a[href^="#"],
+[data-testid="stMarkdownContainer"] h2 a[href^="#"],
+[data-testid="stMarkdownContainer"] h3 a[href^="#"],
+[data-testid="stMarkdownContainer"] h4 a[href^="#"] {
+    display: none !important;
+}
+
+/* Fuente del menú lateral */
+
+.atlas-fuente {
+    display: none !important;
+}
